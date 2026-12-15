@@ -10,8 +10,13 @@ const REALTIME_DELAY = 250;
 
 type Snapshot = { left: string; right: string };
 
+type Options = {
+  /** Scroll the result into view after a compare. Default `true`. */
+  scrollToResult?: boolean;
+};
+
 /** All state and actions of the text compare page, shared by every UI that shows it. */
-export function useTextCompare() {
+export function useTextCompare({ scrollToResult = true }: Options = {}) {
   const [left, setLeft] = useLocalStorage("dc:left", "");
   const [right, setRight] = useLocalStorage("dc:right", "");
   const [leftName, setLeftName] = useLocalStorage("dc:leftName", "");
@@ -73,8 +78,8 @@ export function useTextCompare() {
   const compare = useCallback(() => {
     setSnapshot({ left, right });
     setMergeHistory([]);
-    requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
-  }, [left, right]);
+    if (scrollToResult) requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }, [left, right, scrollToResult]);
 
   useEffect(() => {
     if (!settings.realtime) return;

@@ -74,7 +74,7 @@ function GlassApp() {
     settings, setSettings, update, rules, result, items, syntax, snapshot,
     activeHunk, mergeOpen, mergeHistory, resultRef,
     setExpanded, compare, goToHunk, swap, undoMerge, clearAll, outdated, ignoring, mergeControls,
-  } = useTextCompare();
+  } = useTextCompare({ scrollToResult: false }); // The sweep shows the result where you are: no scroll.
 
   const [settingsOpen, setSettingsOpen] = useState(() => window.innerWidth >= WIDE_SCREEN);
   const [clearOpen, setClearOpen] = useState(false);
@@ -143,63 +143,6 @@ function GlassApp() {
         <main className="lg-main grid min-h-0 grid-cols-[minmax(0,1fr)] px-3 pb-3 sm:px-6 sm:pb-6 max-lg:auto-rows-max max-lg:overflow-auto" data-settings={settingsOpen ? "open" : "closed"}>
           <div className="min-h-0 rounded-[28px] lg:overflow-auto">
             <div className="flex flex-col gap-3">
-              {/* ---------- Input ---------- */}
-              <Panel className="p-4">
-                <div className="mb-3 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div>
-                      <h2 className="text-base font-semibold">Input</h2>
-                      <p className="text-xs text-blue-100/60">Paste, type or drop files</p>
-                    </div>
-                    {settings.realtime && <GlassBadge className="bg-blue-500 text-white">Live</GlassBadge>}
-                  </div>
-
-                </div>
-
-                <div className="grid grid-cols-1 items-stretch gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-                  <Editor side="left" title="Original text" value={left} name={leftName} onChange={setLeft} onNameChange={setLeftName} onSubmit={compare} />
-                  <div className="flex items-center justify-center">
-                    <GlassButton material="tinted" className="w-10 bg-blue-600 !px-0 text-white" icon={<HugeiconsIcon icon={ArrowDataTransferHorizontalIcon} />} aria-label="Swap sides" title="Swap sides" onClick={swap} />
-                  </div>
-                  <Editor side="right" title="Changed text" value={right} name={rightName} onChange={setRight} onNameChange={setRightName} onSubmit={compare} />
-                </div>
-
-                <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
-
-                  {/* Clearing both texts cannot be undone, so it asks first. */}
-                  <GlassDialog open={clearOpen} onOpenChange={setClearOpen}>
-                    <GlassDialogTrigger material="tinted" className="bg-blue-900 text-white" icon={<HugeiconsIcon icon={Delete02Icon} />} iconPosition="start" disabled={empty}>
-                      Clear
-                    </GlassDialogTrigger>
-                    <GlassDialogContent>
-                      <GlassDialogTitle>Clear both texts?</GlassDialogTitle>
-                      <GlassDialogDescription>The original and the changed text are removed, with their file names. This cannot be undone.</GlassDialogDescription>
-                      <GlassDialogFooter>
-                        <GlassDialogClose>Cancel</GlassDialogClose>
-                        <GlassDialogClose variant="destructive" onClick={clearAll}>
-                          Clear
-                        </GlassDialogClose>
-                      </GlassDialogFooter>
-                    </GlassDialogContent>
-                  </GlassDialog>
-
-                  {/* The screen's one action button: on success a blue wave sweeps the page and the result appears behind it. */}
-                  <GlassActionButton
-                    material="tinted"
-                    className="bg-blue-500 text-white"
-                    disabled={empty}
-                    onAction={() => undefined}
-                    icon={<span className="text-[10px] font-bold tracking-tight whitespace-nowrap">Ctrl ↵</span>}
-                    title="Ctrl + Enter"
-                    successLabel="Compared"
-                    resetAfter={1400}
-                    sweep={{ from: "center", colors: BLUE_WAVE, change: compare }}
-                  >
-                    Find difference
-                  </GlassActionButton>
-                </div>
-              </Panel>
-
               {/* ---------- Result ---------- */}
               {result && (
                 <Panel className="overflow-hidden">
@@ -307,6 +250,64 @@ function GlassApp() {
                   )}
                 </Panel>
               )}
+
+              {/* ---------- Input ---------- */}
+              <Panel className="p-4">
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div>
+                      <h2 className="text-base font-semibold">Input</h2>
+                      <p className="text-xs text-blue-100/60">Paste, type or drop files</p>
+                    </div>
+                    {settings.realtime && <GlassBadge className="bg-blue-500 text-white">Live</GlassBadge>}
+                  </div>
+
+                </div>
+
+                <div className="grid grid-cols-1 items-stretch gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+                  <Editor side="left" title="Original text" value={left} name={leftName} onChange={setLeft} onNameChange={setLeftName} onSubmit={compare} />
+                  <div className="flex items-center justify-center">
+                    <GlassButton material="tinted" className="w-10 bg-blue-600 !px-0 text-white" icon={<HugeiconsIcon icon={ArrowDataTransferHorizontalIcon} />} aria-label="Swap sides" title="Swap sides" onClick={swap} />
+                  </div>
+                  <Editor side="right" title="Changed text" value={right} name={rightName} onChange={setRight} onNameChange={setRightName} onSubmit={compare} />
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+
+                  {/* Clearing both texts cannot be undone, so it asks first. */}
+                  <GlassDialog open={clearOpen} onOpenChange={setClearOpen}>
+                    <GlassDialogTrigger size="lg" material="tinted" className="bg-blue-900 text-white" icon={<HugeiconsIcon icon={Delete02Icon} />} iconPosition="start" disabled={empty}>
+                      Clear
+                    </GlassDialogTrigger>
+                    <GlassDialogContent>
+                      <GlassDialogTitle>Clear both texts?</GlassDialogTitle>
+                      <GlassDialogDescription>The original and the changed text are removed, with their file names. This cannot be undone.</GlassDialogDescription>
+                      <GlassDialogFooter>
+                        <GlassDialogClose>Cancel</GlassDialogClose>
+                        <GlassDialogClose variant="destructive" onClick={clearAll}>
+                          Clear
+                        </GlassDialogClose>
+                      </GlassDialogFooter>
+                    </GlassDialogContent>
+                  </GlassDialog>
+
+                  {/* The screen's one action button: on success a blue wave sweeps the page and the result appears behind it. */}
+                  <GlassActionButton
+                    size="lg"
+                    material="tinted"
+                    className="bg-blue-500 text-white"
+                    disabled={empty}
+                    onAction={() => undefined}
+                    icon={<span className="text-xs leading-none font-bold tracking-tight whitespace-nowrap">Ctrl ↵</span>}
+                    title="Ctrl + Enter"
+                    successLabel="Compared"
+                    resetAfter={1400}
+                    sweep={{ from: "center", colors: BLUE_WAVE, change: compare }}
+                  >
+                    Find difference
+                  </GlassActionButton>
+                </div>
+              </Panel>
 
               <footer className="flex flex-wrap items-center justify-center gap-2 py-3 text-xs text-blue-100/60">
                 <a className="text-blue-200 hover:text-white" href="https://daintydust.dev" target="_blank" rel="noreferrer">
