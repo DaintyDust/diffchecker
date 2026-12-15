@@ -11,13 +11,10 @@ import {
   Copy01Icon,
   Delete02Icon,
   Download01Icon,
-  EllipsisIcon,
   FileEditIcon,
   FileExportIcon,
-  KeyboardIcon,
   RefreshIcon,
   Settings02Icon,
-  SourceCodeIcon,
   Undo02Icon,
 } from "@hugeicons/core-free-icons";
 // Liquid Glass UI (https://liquidglass.onemorethink.dev): every control on this page comes from the kit.
@@ -27,8 +24,6 @@ import { Switch } from "@/components/liquid-glass/controls/Switch";
 import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle, GlassDialogTrigger } from "@/components/liquid-glass/glass-dialog";
 import { GlassDropdownMenu, GlassDropdownMenuContent, GlassDropdownMenuItem, GlassDropdownMenuSeparator, GlassDropdownMenuTrigger } from "@/components/liquid-glass/glass-dropdown-menu";
 import { GlassInput } from "@/components/liquid-glass/glass-input";
-import { GlassMenu, GlassMenuCheckboxItem, GlassMenuContent, GlassMenuItem, GlassMenuSeparator, GlassMenuSub, GlassMenuSubContent, GlassMenuSubTrigger, GlassMenuTrigger } from "@/components/liquid-glass/glass-menu";
-import { GlassPopover, GlassPopoverClose, GlassPopoverContent, GlassPopoverDescription, GlassPopoverTitle, GlassPopoverTrigger } from "@/components/liquid-glass/glass-popover";
 import { GlassSelect } from "@/components/liquid-glass/glass-select";
 import { GlassToaster, toast } from "@/components/liquid-glass/glass-toast";
 import Editor from "@/features/Diff/components/Editor";
@@ -45,18 +40,7 @@ const BLUE_WAVE = ["#1e3a8a", "#2563eb", "#60a5fa", "#bfdbfe"];
 /** Below this width the settings panel starts closed so it does not squeeze the editors. */
 const WIDE_SCREEN = 1200;
 
-const EXAMPLE = {
-  left: 'function greet(name) {\n  console.log("Hello " + name);\n  return true;\n}\n\nconst user = "Ada";\ngreet(user);\n',
-  right: 'function greet(name, greeting = "Hello") {\n  console.log(`${greeting}, ${name}!`);\n  return true;\n}\n\nconst user = "Grace";\ngreet(user, "Welcome");\n',
-};
 
-const SHORTCUTS: [string[], string][] = [
-  [["Ctrl", "↵"], "Find difference"],
-  [["Alt", "↑"], "Previous change"],
-  [["Alt", "↓"], "Next change"],
-  [["Esc"], "Close the merge bar"],
-  [["Tab"], "Insert a tab in an editor"],
-];
 
 function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <section className={`rounded-[28px] border border-white/15 bg-blue-950/35 shadow-[0_20px_60px_-20px_rgba(2,12,48,0.8)] ${className}`}>{children}</section>;
@@ -66,17 +50,6 @@ function SettingsHeading({ children }: { children: ReactNode }) {
   return <h3 className="mb-3 text-[11px] font-semibold tracking-[0.14em] text-blue-200/70 uppercase">{children}</h3>;
 }
 
-function Keys({ keys }: { keys: string[] }) {
-  return (
-    <span className="inline-flex gap-1">
-      {keys.map((key) => (
-        <kbd key={key} className="lg-kbd">
-          {key}
-        </kbd>
-      ))}
-    </span>
-  );
-}
 
 async function copy(text: string, what: string) {
   try {
@@ -119,15 +92,6 @@ function GlassApp() {
 
   const removeRule = (index: number) => update("ignoreRules", ruleLines.filter((_, i) => i !== index).join("\n"));
 
-  const clearSide = (side: "left" | "right") => {
-    if (side === "left") {
-      setLeft("");
-      setLeftName("");
-    } else {
-      setRight("");
-      setRightName("");
-    }
-  };
 
   const patch = () => (snapshot ? createPatch(leftName, rightName, snapshot.left, snapshot.right) : "");
 
@@ -141,9 +105,6 @@ function GlassApp() {
           <a href="/glass/" className="flex items-center gap-3 text-base font-semibold tracking-tight whitespace-nowrap sm:text-lg">
             <span>
               Diff<span className="text-blue-300">//</span>Checker
-            </span>
-            <span className="hidden sm:inline-flex">
-              <GlassBadge className="bg-blue-500 text-white">Glass</GlassBadge>
             </span>
           </a>
 
@@ -167,29 +128,6 @@ function GlassApp() {
               </GlassButton>
             </span>
 
-            <span className="hidden sm:inline-flex">
-              <GlassPopover>
-                <GlassPopoverTrigger aria-label="Keyboard shortcuts" className="h-10 w-10 px-0">
-                  <HugeiconsIcon icon={KeyboardIcon} />
-                </GlassPopoverTrigger>
-                <GlassPopoverContent>
-                  <GlassPopoverTitle>Keyboard shortcuts</GlassPopoverTitle>
-                  <GlassPopoverDescription>Work through a diff without the mouse.</GlassPopoverDescription>
-                  <dl className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 text-sm">
-                    {SHORTCUTS.map(([keys, label]) => (
-                      <div key={label} className="contents">
-                        <dt>
-                          <Keys keys={keys} />
-                        </dt>
-                        <dd>{label}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  <GlassPopoverClose variant="solid">Got it</GlassPopoverClose>
-                </GlassPopoverContent>
-              </GlassPopover>
-            </span>
-
             <GlassButton
               material={settingsOpen ? "tinted" : "clear"}
               tint={0.2}
@@ -202,8 +140,8 @@ function GlassApp() {
           </div>
         </header>
 
-        <main className={`grid min-h-0 grid-cols-[minmax(0,1fr)] gap-3 px-3 pb-3 sm:px-6 sm:pb-6 ${settingsOpen ? "max-lg:auto-rows-max max-lg:overflow-auto lg:grid-cols-[minmax(0,1fr)_320px]" : ""}`}>
-          <div className="min-h-0 overflow-auto rounded-[28px]">
+        <main className="lg-main grid min-h-0 grid-cols-[minmax(0,1fr)] px-3 pb-3 sm:px-6 sm:pb-6 max-lg:auto-rows-max max-lg:overflow-auto" data-settings={settingsOpen ? "open" : "closed"}>
+          <div className="min-h-0 rounded-[28px] lg:overflow-auto">
             <div className="flex flex-col gap-3">
               {/* ---------- Input ---------- */}
               <Panel className="p-4">
@@ -216,54 +154,6 @@ function GlassApp() {
                     {settings.realtime && <GlassBadge className="bg-blue-500 text-white">Live</GlassBadge>}
                   </div>
 
-                  <GlassMenu>
-                    <GlassButtonGroup aria-label="Text" className="bg-blue-600 text-white">
-                      <GlassMenuTrigger asChild>
-                        <GlassButtonGroupItem aria-label="Text options">
-                          <HugeiconsIcon icon={EllipsisIcon} />
-                        </GlassButtonGroupItem>
-                      </GlassMenuTrigger>
-                    </GlassButtonGroup>
-                    <GlassMenuContent align="end">
-                      <GlassMenuItem
-                        onSelect={() => {
-                          setLeft(EXAMPLE.left);
-                          setRight(EXAMPLE.right);
-                          setLeftName("greet-old.js");
-                          setRightName("greet-new.js");
-                        }}
-                      >
-                        <HugeiconsIcon icon={SourceCodeIcon} />
-                        Load example
-                      </GlassMenuItem>
-                      <GlassMenuItem onSelect={swap} disabled={empty}>
-                        <HugeiconsIcon icon={ArrowDataTransferHorizontalIcon} />
-                        Swap sides
-                      </GlassMenuItem>
-                      <GlassMenuCheckboxItem value="realtime" checked={settings.realtime} onCheckedChange={(checked) => update("realtime", checked)}>
-                        Real-time editor
-                      </GlassMenuCheckboxItem>
-                      <GlassMenuSeparator />
-                      <GlassMenuSub>
-                        <GlassMenuSubTrigger>
-                          <HugeiconsIcon icon={Delete02Icon} />
-                          Clear
-                        </GlassMenuSubTrigger>
-                        <GlassMenuSubContent>
-                          <GlassMenuItem onSelect={() => clearSide("left")} disabled={!left && !leftName}>
-                            Original text
-                          </GlassMenuItem>
-                          <GlassMenuItem onSelect={() => clearSide("right")} disabled={!right && !rightName}>
-                            Changed text
-                          </GlassMenuItem>
-                          <GlassMenuSeparator />
-                          <GlassMenuItem destructive onSelect={() => setClearOpen(true)} disabled={empty}>
-                            Both sides…
-                          </GlassMenuItem>
-                        </GlassMenuSubContent>
-                      </GlassMenuSub>
-                    </GlassMenuContent>
-                  </GlassMenu>
                 </div>
 
                 <div className="grid grid-cols-1 items-stretch gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
@@ -275,9 +165,6 @@ function GlassApp() {
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
-                  <span className="mr-auto hidden text-xs text-blue-100/60 sm:inline">
-                    <Keys keys={["Ctrl", "↵"]} /> to compare
-                  </span>
 
                   {/* Clearing both texts cannot be undone, so it asks first. */}
                   <GlassDialog open={clearOpen} onOpenChange={setClearOpen}>
@@ -302,6 +189,8 @@ function GlassApp() {
                     className="bg-blue-500 text-white"
                     disabled={empty}
                     onAction={() => undefined}
+                    icon={<span className="text-[10px] font-bold tracking-tight whitespace-nowrap">Ctrl ↵</span>}
+                    title="Ctrl + Enter"
                     successLabel="Compared"
                     resetAfter={1400}
                     sweep={{ from: "center", colors: BLUE_WAVE, change: compare }}
@@ -430,8 +319,9 @@ function GlassApp() {
           </div>
 
           {/* ---------- Settings ---------- */}
-          {settingsOpen && (
-            <aside className="min-h-0 overflow-auto max-lg:order-first" aria-label="Settings">
+          {/* Always mounted, so it can slide in and out; closed, it is inert. */}
+          <aside className="lg-settings min-h-0 max-lg:order-first" aria-label="Settings" aria-hidden={!settingsOpen} inert={!settingsOpen}>
+            <div className="lg-settings-inner min-h-0 lg:h-full lg:overflow-auto">
               <Panel className="flex flex-col gap-6 p-4">
                 <div>
                   <SettingsHeading>Diff precision</SettingsHeading>
@@ -467,8 +357,8 @@ function GlassApp() {
 
                 <div className="flex flex-col gap-3">
                   <SettingsHeading>Ignore</SettingsHeading>
-                  <Checkbox color={BLUE} theme="dark" label="Whitespace changes" description="Indentation and trailing spaces" checked={settings.ignoreWhitespace} onChange={(value) => update("ignoreWhitespace", value)} />
-                  <Checkbox color={BLUE} theme="dark" label="Case changes" checked={settings.ignoreCase} onChange={(value) => update("ignoreCase", value)} />
+                  <Checkbox shape="circle" color={BLUE} theme="dark" label="Whitespace changes" description="Indentation and trailing spaces" checked={settings.ignoreWhitespace} onChange={(value) => update("ignoreWhitespace", value)} />
+                  <Checkbox shape="circle" color={BLUE} theme="dark" label="Case changes" checked={settings.ignoreCase} onChange={(value) => update("ignoreCase", value)} />
                 </div>
 
                 <div>
@@ -533,8 +423,8 @@ function GlassApp() {
                   </GlassDialogContent>
                 </GlassDialog>
               </Panel>
-            </aside>
-          )}
+            </div>
+          </aside>
         </main>
       </div>
 

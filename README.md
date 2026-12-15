@@ -18,7 +18,7 @@ A second UI for the same tool lives at `/glass/`: a blue theme over a blue backg
 components of [Liquid Glass UI](https://liquidglass.onemorethink.dev) (MIT, copied verbatim into
 `src/components/liquid-glass/` as the kit asks; customise through props and classes only).
 It uses Button, Action Button (with Sweep), Button Group, Tabs, Badge, Switch, Checkbox, Select,
-Dropdown Menu, Popover, Menu, Input, Dialog, Counter and Toast, and shares all diff logic with the classic page
+Dropdown Menu, Input, Dialog, Counter and Toast, and shares all diff logic with the classic page
 (`useTextCompare`).
 Tailwind CSS v4 is loaded on that page only; the classic UI at `/` is unchanged.
 

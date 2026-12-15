@@ -50,7 +50,7 @@ body {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: #0b2a78 url("/glass/background.jpg") center / cover no-repeat fixed;
+  background: #0b2a78 url("/glass/background.webp") center / cover no-repeat fixed;
 }
 
 .lg-pill {
@@ -66,17 +66,88 @@ body {
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 
-.lg-kbd {
-  display: inline-block;
-  min-width: 22px;
-  padding: 1px 6px;
-  border-radius: 6px;
-  background: rgba(59, 130, 246, 0.25);
-  box-shadow: inset 0 0 0 1px rgba(147, 197, 253, 0.35);
-  font-family: var(--font-code);
-  font-size: 11px;
-  text-align: center;
-  color: #dbeafe;
+
+/* ---------- Settings panel: slides in and out ---------- */
+
+.lg-main {
+  --settings-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  row-gap: 0;
+  column-gap: 0;
+}
+
+.lg-settings-inner {
+  transition:
+    opacity 0.3s ease,
+    transform 0.5s var(--settings-ease),
+    filter 0.4s ease;
+}
+
+.lg-main[data-settings="closed"] .lg-settings-inner {
+  opacity: 0;
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+/* Wide: the column opens from 0 to 320px and the panel slides in from the right edge. */
+@media (min-width: 64rem) {
+  .lg-main {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    column-gap: 12px;
+    transition:
+      grid-template-columns 0.5s var(--settings-ease),
+      column-gap 0.5s var(--settings-ease);
+  }
+
+  .lg-main[data-settings="closed"] {
+    grid-template-columns: minmax(0, 1fr) 0px;
+    column-gap: 0;
+  }
+
+  .lg-settings {
+    overflow: hidden;
+  }
+
+  .lg-settings-inner {
+    width: 320px;
+  }
+
+  .lg-main[data-settings="closed"] .lg-settings-inner {
+    transform: translateX(48px) scale(0.96);
+  }
+}
+
+/* Narrow: the panel sits above the input and unfolds downwards. */
+@media (max-width: 63.999rem) {
+  .lg-settings {
+    display: grid;
+    grid-template-rows: 1fr;
+    margin-bottom: 12px;
+    transition:
+      grid-template-rows 0.5s var(--settings-ease),
+      margin-bottom 0.5s var(--settings-ease);
+  }
+
+  .lg-settings-inner {
+    overflow: hidden;
+    transform-origin: top center;
+  }
+
+  .lg-main[data-settings="closed"] .lg-settings {
+    grid-template-rows: 0fr;
+    margin-bottom: 0;
+  }
+
+  .lg-main[data-settings="closed"] .lg-settings-inner {
+    transform: translateY(-16px) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-main,
+  .lg-settings,
+  .lg-settings-inner {
+    transition: none;
+  }
 }
 
 /* ---------- Shared editor, in glass ---------- */
