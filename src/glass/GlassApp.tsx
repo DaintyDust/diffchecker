@@ -18,12 +18,13 @@ import {
   Undo02Icon,
 } from "@hugeicons/core-free-icons";
 // Liquid Glass UI (https://liquidglass.onemorethink.dev): every control on this page comes from the kit.
-import { GlassActionButton, GlassBadge, GlassButton, GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupText, GlassCounter, GlassTabs } from "@/components/liquid-glass";
+import { GlassBadge, GlassButton, GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupText, GlassCounter, GlassTabs } from "@/components/liquid-glass";
 import { Checkbox } from "@/components/liquid-glass/controls/Checkbox";
 import { Switch } from "@/components/liquid-glass/controls/Switch";
 import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle, GlassDialogTrigger } from "@/components/liquid-glass/glass-dialog";
 import { GlassDropdownMenu, GlassDropdownMenuContent, GlassDropdownMenuItem, GlassDropdownMenuSeparator, GlassDropdownMenuTrigger } from "@/components/liquid-glass/glass-dropdown-menu";
 import { GlassInput } from "@/components/liquid-glass/glass-input";
+import { sweepFrom, sweepPage } from "@/components/liquid-glass/glass-sweep";
 import { GlassSelect } from "@/components/liquid-glass/glass-select";
 import { GlassToaster, toast } from "@/components/liquid-glass/glass-toast";
 import Editor from "@/features/Diff/components/Editor";
@@ -259,7 +260,6 @@ function GlassApp() {
                       <h2 className="text-base font-semibold">Input</h2>
                       <p className="text-xs text-blue-100/60">Paste, type or drop files</p>
                     </div>
-                    {settings.realtime && <GlassBadge className="bg-blue-500 text-white">Live</GlassBadge>}
                   </div>
 
                 </div>
@@ -291,21 +291,21 @@ function GlassApp() {
                     </GlassDialogContent>
                   </GlassDialog>
 
-                  {/* The screen's one action button: on success a blue wave sweeps the page and the result appears behind it. */}
-                  <GlassActionButton
+                  {/* On press a blue wave sweeps the page from the button, and the result is behind it. */}
+                  <GlassButton
                     size="lg"
                     material="tinted"
                     className="bg-blue-500 text-white"
                     disabled={empty}
-                    onAction={() => undefined}
-                    icon={<span className="text-xs leading-none font-bold tracking-tight whitespace-nowrap">Ctrl ↵</span>}
                     title="Ctrl + Enter"
-                    successLabel="Compared"
-                    resetAfter={1400}
-                    sweep={{ from: "center", colors: BLUE_WAVE, change: compare }}
+                    icon={<span className="rounded-md bg-white/20 px-1.5 py-0.5 text-xs leading-none font-bold whitespace-nowrap">Ctrl ↵</span>}
+                    onClick={(event) => {
+                      // Where nothing can play (reduced motion, no WebGL), the page just updates.
+                      if (!sweepPage({ ...sweepFrom(event.currentTarget, "center"), colors: BLUE_WAVE, work: Promise.resolve(), change: compare })) compare();
+                    }}
                   >
                     Find difference
-                  </GlassActionButton>
+                  </GlassButton>
                 </div>
               </Panel>
 
