@@ -12,6 +12,16 @@ Text & code compare tool in the DaintyDust style. Everything runs in the browser
 - Copy or download the result as a unified `.diff` patch
 - Inputs and settings are remembered in localStorage
 
+## Liquid Glass UI (`/glass/`)
+
+A second UI for the same tool lives at `/glass/`: a blue theme over a blue background picture, built with the
+components of [Liquid Glass UI](https://liquidglass.onemorethink.dev) (MIT, copied verbatim into
+`src/components/liquid-glass/` as the kit asks; customise through props and classes only).
+It uses Button, Action Button (with Sweep), Button Group, Tabs, Badge, Switch, Checkbox, Select,
+Dropdown Menu, Popover, Menu, Input, Dialog, Counter and Toast, and shares all diff logic with the classic page
+(`useTextCompare`).
+Tailwind CSS v4 is loaded on that page only; the classic UI at `/` is unchanged.
+
 ## Development
 
 ```sh

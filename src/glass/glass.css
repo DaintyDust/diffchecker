@@ -1,0 +1,273 @@
+@import "tailwindcss";
+
+/* The glass page is always dark: `dark:` follows the class on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Blue theme: the classic page's variables, re-coloured for the shared editor and diff view. */
+:root {
+  --bg: #0b1e52;
+  --bg-dark: #07153d;
+  --border-soft: rgba(147, 197, 253, 0.28);
+  --accent: #2563eb;
+  --accent-light: #60a5fa;
+  --text: #ffffff;
+  --text-muted: rgba(219, 234, 254, 0.65);
+
+  --del: #f87171;
+  --del-bg: rgba(248, 113, 113, 0.14);
+  --del-hl: rgba(248, 113, 113, 0.42);
+  --add: #4ade80;
+  --add-bg: rgba(74, 222, 128, 0.13);
+  --add-hl: rgba(74, 222, 128, 0.4);
+  --warn: #fbbf24;
+
+  --font-ui: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-code: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, "Liberation Mono", monospace;
+
+  color-scheme: dark;
+  font-family: var(--font-ui);
+  background-color: #0b2a78;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(147, 197, 253, 0.35) transparent;
+}
+
+::selection {
+  background: rgba(96, 165, 250, 0.45);
+}
+
+/* The page's picture: fixed, so the glass always has blue to bend. */
+.lg-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: #0b2a78 url("/glass/background.jpg") center / cover no-repeat fixed;
+}
+
+.lg-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.lg-kbd {
+  display: inline-block;
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(59, 130, 246, 0.25);
+  box-shadow: inset 0 0 0 1px rgba(147, 197, 253, 0.35);
+  font-family: var(--font-code);
+  font-size: 11px;
+  text-align: center;
+  color: #dbeafe;
+}
+
+/* ---------- Shared editor, in glass ---------- */
+
+.lg-app .editor {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(147, 197, 253, 0.22);
+  border-radius: 22px;
+  background: rgba(7, 21, 61, 0.55);
+  box-shadow: none;
+}
+
+.lg-app .editor:focus-within {
+  border-color: rgba(96, 165, 250, 0.85);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+}
+
+.lg-app .editor.dragging {
+  border-color: #93c5fd;
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.45);
+}
+
+.lg-app .editor-header {
+  border-bottom-color: rgba(147, 197, 253, 0.15);
+}
+
+.lg-app .editor-header .badge {
+  border: none;
+  border-radius: 999px;
+  padding: 2px 8px;
+  background: rgba(59, 130, 246, 0.25);
+  color: #dbeafe;
+  font-size: 11px;
+}
+
+.lg-app .editor-header .icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(59, 130, 246, 0.18);
+  color: #dbeafe;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.lg-app .editor-header .icon-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+.lg-app .editor-header .icon-btn:not(:disabled):hover {
+  background: rgba(59, 130, 246, 0.55);
+  box-shadow: none;
+}
+
+.lg-app .editor-header .icon-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.lg-app .marker-left {
+  background: var(--del);
+  box-shadow: 0 0 8px rgba(248, 113, 113, 0.7);
+}
+
+.lg-app .marker-right {
+  background: var(--add);
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.7);
+}
+
+.lg-app .editor-marker {
+  border-radius: 999px;
+}
+
+.lg-app .editor-gutter {
+  background: rgba(7, 21, 61, 0.5);
+  border-right-color: rgba(147, 197, 253, 0.12);
+}
+
+.lg-app .editor-gutter pre {
+  color: rgba(191, 219, 254, 0.35);
+}
+
+.lg-app .editor-drop {
+  border-radius: 0 0 22px 22px;
+  background: rgba(37, 99, 235, 0.35);
+}
+
+/* ---------- Shared diff view, in blue ---------- */
+
+.lg-app .dv-num {
+  background: #0a1a47;
+  color: rgba(191, 219, 254, 0.38);
+}
+
+.lg-app .dv-num.dv-empty {
+  background: #0a1a47;
+}
+
+.lg-app .dv-split .dv-num:nth-child(3),
+.lg-app .dv-col-right {
+  border-left-color: rgba(147, 197, 253, 0.15);
+}
+
+.lg-app .dv-num.dv-del,
+.lg-app .dv-sign.dv-del {
+  background: #3a2346;
+}
+
+.lg-app .dv-num.dv-add,
+.lg-app .dv-sign.dv-add {
+  background: #13404a;
+}
+
+.lg-app .dv {
+  background: rgba(7, 21, 61, 0.45);
+}
+
+.lg-app .dv-fold {
+  background: rgba(37, 99, 235, 0.14);
+  border-color: rgba(96, 165, 250, 0.2);
+  color: #93c5fd;
+  cursor: pointer;
+}
+
+.lg-app .dv-fold:hover {
+  background: rgba(37, 99, 235, 0.38);
+  color: #fff;
+}
+
+.lg-app .hunk-bar,
+.lg-app .merge-bar {
+  background: rgba(10, 30, 82, 0.92);
+}
+
+.lg-app .hunk-bar {
+  border-top-color: rgba(96, 165, 250, 0.45);
+}
+
+.lg-app .merge-bar {
+  border-bottom-color: rgba(96, 165, 250, 0.45);
+}
+
+.lg-app .hunk-bar-label strong {
+  color: #93c5fd;
+  text-shadow: 0 0 10px rgba(96, 165, 250, 0.7);
+}
+
+.lg-app .hunk-bar-btn,
+.lg-app .merge-btn,
+.lg-app .merge-close {
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.lg-app .hunk-bar-btn {
+  background: rgba(59, 130, 246, 0.2);
+  border-color: rgba(147, 197, 253, 0.35);
+}
+
+.lg-app .hunk-bar-btn:hover {
+  background: #2563eb;
+  border-color: #93c5fd;
+  box-shadow: 0 0 14px rgba(59, 130, 246, 0.6);
+}
+
+.lg-app .merge-btn {
+  color: #dbeafe;
+  background: rgba(59, 130, 246, 0.2);
+  border-color: rgba(147, 197, 253, 0.55);
+}
+
+.lg-app .merge-btn::before {
+  background: #2563eb;
+}
+
+.lg-app .merge-btn:not(:disabled):hover {
+  box-shadow: 0 0 16px rgba(59, 130, 246, 0.65);
+}
+
+.lg-app .merge-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.lg-app .merge-close:hover {
+  background: rgba(59, 130, 246, 0.25);
+}
